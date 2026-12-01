@@ -4,22 +4,22 @@
 // 4-hour race window): ride the uptrend, do not fight it.
 //   - Trend filter: only trade while the fast EMA (8 bars) sits above the
 //     slow EMA (24 bars). When the trend flips down, sit in cash.
-//   - Entry: buy $200 when the close crosses back UP through the fast EMA
+//   - Entry: buy $150 when the close crosses back UP through the fast EMA
 //     inside an uptrend (the pullback ended, momentum resumed). Never chase
 //     a breakout high, never catch a falling knife.
-//   - Scale-in: while holding, if price dips 30 bps below the position's
-//     average cost and the uptrend still holds, add another $200 (max
+//   - Scale-in: while holding, if price dips 20 bps below the position's
+//     average cost and the uptrend still holds, add another $150 (max
 //     position $550). Averaging down a dip inside an uptrend, not adding
 //     into strength.
 //   - Exits (at most ONE sell per reply, so a bar never pays stacked
 //     impact): take $200 off at +40 bps when the position is $320+;
 //     sell everything at +100 bps; stop loss -45 bps; a trailing stop
-//     that arms at +50 bps peak gain and sells on a 25 bps giveback; and
+//     that arms at +40 bps peak gain and sells on a 20 bps giveback; and
 //     a 120-bar time exit so capital is recycled instead of going stale.
 //   - One bar of cooldown after a full exit before re-entering.
 //
 // Costs matter: a full-size round trip pays ~26 bps in fees, slippage and
-// pool impact, so the bot trades $200 lots (small impact) and only takes
+// pool impact, so the bot trades $150 lots (small impact) and only takes
 // moves of 40-100 bps. It trades rarely in a quiet market and cycles much
 // faster when the market actually moves.
 
@@ -35,7 +35,7 @@ const EMA_FAST = 8;
 const EMA_SLOW = 24;
 const HISTORY_BARS = 30; // closes needed before the first trade
 
-const LOT_USD = 200;
+const LOT_USD = 150;
 const MAX_POSITION_USD = 550;
 const PARTIAL_USD = 200;
 const PARTIAL_MIN_POSITION_USD = 320;
@@ -43,10 +43,10 @@ const PARTIAL_MIN_POSITION_USD = 320;
 const TP1_BPS = 40;
 const TP2_BPS = 100;
 const SL_BPS = 45;
-const TRAIL_ARM_BPS = 50;
-const TRAIL_GIVEBACK_BPS = 25;
+const TRAIL_ARM_BPS = 40;
+const TRAIL_GIVEBACK_BPS = 20;
 const MAX_HOLD_BARS = 120;
-const DIP_ADD_BPS = 30;
+const DIP_ADD_BPS = 20;
 const ADD_GAP_BARS = 3;
 const COOLDOWN_BARS = 1;
 
@@ -158,7 +158,7 @@ function onBatch(state: BarsState, _batch: Batch): OrderInput[] {
       ((avgEntryUsd - closeUsd) / avgEntryUsd) * BPS >= DIP_ADD_BPS &&
       barIndex - lastBuyBar >= ADD_GAP_BARS
     ) {
-      // Dip 30 bps below average cost inside an uptrend: add one lot.
+      // Dip 20 bps below average cost inside an uptrend: add one lot.
       orders = buyOrder(state);
     }
   } else if (!holdingNow) {
